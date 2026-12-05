@@ -140,6 +140,17 @@ function harvest(G, kind, node) {
   }
 }
 
+// Clear the chop progress bar from the node being gathered. Called when
+// gathering is abandoned or the target switches: otherwise the bar stays
+// on the tree/rock forever, since nothing else resets node hp/maxHp
+// (render draws the bar whenever hp > 0 && maxHp > 0).
+function clearGatherBar(p) {
+  if (p.gatherTarget) {
+    p.gatherTarget.hp = 0;
+    p.gatherTarget.maxHp = 0;
+  }
+}
+
 export function burst(x, y, color, n) {
   const out = [];
   for (let i = 0; i < n; i++) {
@@ -236,6 +247,7 @@ export function updatePlayer(G, dt, act, mx, my) {
   }
 
   if (!act) {
+    clearGatherBar(p);
     p.gatherTarget = null;
     p.gatherProg = 0;
     return;
@@ -264,11 +276,13 @@ export function updatePlayer(G, dt, act, mx, my) {
   // Otherwise gather.
   const target = pickGatherTarget(G, mx, my);
   if (!target) {
+    clearGatherBar(p);
     p.gatherTarget = null;
     p.gatherProg = 0;
     return;
   }
   if (p.gatherTarget !== target.node || p.gatherKind !== target.kind) {
+    clearGatherBar(p);
     p.gatherTarget = target.node;
     p.gatherKind = target.kind;
     p.gatherProg = 0;
