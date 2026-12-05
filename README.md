@@ -2,7 +2,7 @@
 
 一款原创 2D 俯视角像素生存游戏：白天收集、制作、建造，夜里抵御狼群，活过 5 个夜晚。
 
-A original 2D top-down pixel survival game: gather, craft and build by day, fight off wolves by night — survive 5 nights.
+An original 2D top-down pixel survival game: gather, craft and build by day, fight off wolves by night — survive 5 nights.
 
 ![cover](screenshots/1-cover.jpg)
 
