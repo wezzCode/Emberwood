@@ -229,6 +229,11 @@ export function updatePlayer(G, dt, act, mx, my) {
   }
   if (p.hp <= 0) {
     p.hp = 0;
+    // Dying mid-gather would leave the chop bar frozen on the node
+    // behind the game-over screen, same as abandoning a gather.
+    clearGatherBar(p);
+    p.gatherTarget = null;
+    p.gatherProg = 0;
     G.state = 'over';
     return;
   }
