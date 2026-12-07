@@ -268,12 +268,14 @@ function update(dt) {
     G.day += 1;
     G.nightSpawned = false;
     G.wave = null; // any unspawned waves are cancelled at dawn
+    // The night that just ended always counts — including the 5th, so
+    // its survival bonus lands in the final score on the win screen.
+    if (endedNight >= 1 && endedNight <= WIN_DAY) endNight(G, endedNight);
     if (G.day > WIN_DAY) {
       G.state = 'win';
       G.audio.win();
       G.toast('活过了 5 个夜晚！');
     } else {
-      if (endedNight >= 1 && endedNight <= WIN_DAY - 1) endNight(G, endedNight);
       G.toast(`第 ${G.day} 天来临了。`);
     }
   }
