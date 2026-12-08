@@ -7,7 +7,7 @@ import {
   WAVES_PER_NIGHT, WAVE_TIMEOUT, WAVE_WARN, WAVE_GAP, MAX_LIVE_WOLVES,
 } from './config.js';
 import { clamp, dist, addTrauma, setHitstop } from './random.js';
-import { nearestFire, burst } from './player.js';
+import { nearestFire, burst, clearGatherBar } from './player.js';
 import { scoreKill } from './score.js';
 
 // --- Night wave director (v3) ---
@@ -273,6 +273,12 @@ export function updateWolves(G, dt) {
       G.floaters.push({ x: p.x, y: p.y - 34, text: `-${dmg}`, life: 0.9, color: '#ff6b5e' });
       if (p.hp <= 0) {
         p.hp = 0;
+        // Dying mid-gather would leave the chop bar frozen on the node
+        // behind the game-over screen, same as the drain death in
+        // player.js — clear it before switching state.
+        clearGatherBar(p);
+        p.gatherTarget = null;
+        p.gatherProg = 0;
         G.state = 'over';
       }
     }
