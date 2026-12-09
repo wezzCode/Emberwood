@@ -142,7 +142,10 @@ export function skyState(t) {
     phase,
     darkness,
     // Sun/moon position along its arc, 0 (horizon east) -> 1 (horizon west).
-    sunArc: phase === 'night' ? (t - NIGHT_START) / (DAWN_START - NIGHT_START) : t / NIGHT_START,
+    // At dawn the sun is just rising in the east, so it sits at 0 —
+    // the day formula (t / NIGHT_START) would put it past 1 instead.
+    sunArc: phase === 'night' ? (t - NIGHT_START) / (DAWN_START - NIGHT_START
+                                                     : phase === 'dawn' ? 0 : t / NIGHT_START,
     // Warm tint strength at dusk / dawn.
     warm: phase === 'dusk' ? 1 - dusk : phase === 'dawn' ? dawn * 0.7 : 0,
   };
