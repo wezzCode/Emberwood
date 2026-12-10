@@ -279,6 +279,11 @@ function update(dt) {
       G.toast(`第 ${G.day} 天来临了。`);
     }
   }
+  // The game can end on the dawn tick (victory after night 5): stop the
+  // step here, so the player does not take one more update after the
+  // win screen is up — a held action could otherwise finish a gather
+  // or a kill and move the final score after victory.
+  if (G.state !== 'play') return;
   // Wolves arrive at nightfall — in waves now (v3).
   if (!G.nightSpawned && prevTime < NIGHT_START && G.time >= NIGHT_START) {
     G.nightSpawned = true;
