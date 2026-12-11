@@ -26,7 +26,7 @@ export function scoreKill(G, wolf) {
   addScore(G, base * mult, 'kill', wolf.x, wolf.y, mult > 1 ? '×2连击' : '');
 }
 
-// Build the night-end tally at dawn (nights 1-4 only), award the night
+// Build the night-end tally at dawn (nights 1-5; the 5th night's tally shows on the win screen), award the night
 // bonuses, and reset the night's counters. Returns the tally or null.
 export function endNight(G, night) {
   const b = G.nightBreak || { kill: 0, gather: 0, craft: 0, build: 0 };
