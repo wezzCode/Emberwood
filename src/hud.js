@@ -228,9 +228,7 @@ export function drawHud(G, ctx) {
   // direction carries more than one wolf (v3).
   drawIncomingArrows(G, ctx);
 
-  // ---- Night-end tally panel (v3): 6 seconds, then it fades away.
-  if (G.tally && G.state === 'play') drawTally(G, ctx);
-
+  
   // ---- Build bar.
   if (G.buildMode) drawBuildBar(G, ctx);
 
@@ -270,6 +268,13 @@ export function drawHud(G, ctx) {
     ctx.font = '16px monospace';
     ctx.fillText('按 P 继续 · 按 R 重新开始', VIEW_W / 2, VIEW_H / 2 + 30);
     ctx.textAlign = 'left';
+  }
+
+  // ---- Night-end tally panel (v3): 6 seconds, then it fades away.
+  // On the win screen the 5th night's tally still shows — below the
+  // victory text, so it never covers it.
+  if (G.tally && (G.state === 'play' || G.state === 'win')) {
+    drawTally(G, ctx, G.state === 'win' ? 430 : 150);
   }
 }
 
@@ -382,13 +387,12 @@ function drawIncomingArrows(G, ctx) {
 
 // Night-end tally (v3): the night's score broken down, center screen.
 // Never pauses the game; fades out after 6 seconds (main.js clears it).
-function drawTally(G, ctx) {
+function drawTally(G, ctx, y = 150) {
   const t = G.tally;
   const fade = clamp(t.until - G.elapsed, 0, 1);
   const w = 440;
   const h = 56 + t.lines.length * 24 + 40;
   const x = VIEW_W / 2 - w / 2;
-  const y = 150;
   ctx.save();
   ctx.globalAlpha = fade;
   panel(ctx, x, y, w, h, 0.92);
