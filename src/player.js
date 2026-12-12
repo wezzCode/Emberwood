@@ -282,6 +282,17 @@ export function updatePlayer(G, dt, act, mx, my) {
 
   // Otherwise gather.
   const target = pickGatherTarget(G, mx, my);
+  // Mid-fight: a wolf in range with the swing still cooling down means
+  // the player is fighting, not gathering — holding the button must not
+  // start chopping a nearby tree. Only when the mouse is aimed at the
+  // wolf, though: a wolf off to the side while the player aims at a
+  // tree must not block gathering.
+  if (wolf && (!target || dist(mx, my, wolf.x, wolf.y) <= dist(mx, my, target.node.x, target.node.y))) {
+    clearGatherBar(p);
+    p.gatherTarget = null;
+    p.gatherProg = 0;
+    return;
+  }
   if (!target) {
     clearGatherBar(p);
     p.gatherTarget = null;
