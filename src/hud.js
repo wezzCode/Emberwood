@@ -162,7 +162,7 @@ export function drawHud(G, ctx) {
     { key: '2', icon: '肉', name: '烤肉', n: p.cooked, usable: p.cooked > 0 },
     { key: '3', icon: '绷', name: '绷带', n: p.bandage, usable: p.bandage > 0 && p.hp < 100 },
     { key: '4', icon: '火', name: '火把', n: p.torch ? 1 : 0, on: p.torchOn, usable: p.torch },
-    { key: '5', icon: '矛', name: '长矛', n: p.spear ? 1 : 0, on: p.spear, usable: p.spear },
+    { key: '5', icon: '矛', name: '长矛', n: p.spear ? 1 : 0, on: false, usable: p.spear },
   ];
   slots.forEach((s, i) => {
     const x = hx0 + i * (slotW + 8);
