@@ -370,6 +370,7 @@ export function eatItem(G, kind) {
   const p = G.player;
   if (p.eatCd > 0) return false;
   if (kind === 'berry' && p.berry > 0) {
+    if (p.hunger >= 100) return false; // full: don't waste the berry
     p.berry -= 1;
     p.hunger = Math.min(100, p.hunger + 16);
     p.eatCd = 0.5;
@@ -378,6 +379,9 @@ export function eatItem(G, kind) {
     return true;
   }
   if (kind === 'cooked' && p.cooked > 0) {
+    // Still worth eating at full hunger for the +10 hp; only refuse
+    // when both bars are full and it would do nothing at all.
+    if (p.hunger >= 100 && p.hp >= 100) return false;
     p.cooked -= 1;
     p.hunger = Math.min(100, p.hunger + 38);
     p.hp = Math.min(100, p.hp + 10);
