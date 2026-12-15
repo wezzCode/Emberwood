@@ -122,27 +122,34 @@ export function updateBuildings(G, dt) {
 }
 
 // Press E near a campfire: add one wood as fuel, or relight it.
+// Tends the nearest campfire in range, not the first one built:
+// with two fires nearby, an older full fire used to swallow the
+// E press ("燃料已满") while the unlit fire at the player's feet
+// stayed dark.
 export function tendFire(G) {
   const p = G.player;
-  for (const b of G.buildings) {
-    if (b.kind !== 'campfire') continue;
-    if (dist(p.x, p.y, b.x, b.y) > 120) continue;
-    if (!b.lit) {
-      if (p.wood < 1) { G.toast('没有木头，点不着火。'); return true; }
-      p.wood -= 1;
-      b.lit = true;
-      b.fuel = 40;
-      G.audio.build();
-      G.toast('营火重新燃起来了！');
-      return true;
-    }
-    if (b.fuel >= CAMPFIRE_FUEL_MAX) { G.toast('营火燃料已满。'); return true; }
-    if (p.wood < 1) { G.toast('没有木头可加。'); return true; }
+  let b = null;
+  let best = Infinity;
+  for (const f of G.buildings) {
+    if (f.kind !== 'campfire') continue;
+    const d = dist(p.x, p.y, f.x, f.y);
+    if (d <= 120 && d < best) { best = d; b = f; }
+  }
+  if (!b) return false;
+  if (!b.lit) {
+    if (p.wood < 1) { G.toast('没有木头，点不着火。'); return true; }
     p.wood -= 1;
-    b.fuel = Math.min(CAMPFIRE_FUEL_MAX, b.fuel + 35);
+    b.lit = true;
+    b.fuel = 40;
     G.audio.build();
-    G.toast('往营火里添了一根木头。');
+    G.toast('营火重新燃起来了！');
     return true;
   }
-  return false;
+  if (b.fuel >= CAMPFIRE_FUEL_MAX) { G.toast('营火燃料已满。'); return true; }
+  if (p.wood < 1) { G.toast('没有木头可加。'); return true; }
+  p.wood -= 1;
+  b.fuel = Math.min(CAMPFIRE_FUEL_MAX, b.fuel + 35);
+  G.audio.build();
+  G.toast('往营火里添了一根木头。');
+  return true;
 }
