@@ -113,6 +113,12 @@ function nextWave(G, direct) {
   const wv = G.wave;
   if (wv.index + 1 >= wv.total) { G.wave = null; return; }
   wv.index += 1;
+  // Survivors of a timed-out wave belong to the previous wave, and
+  // noteWolfDead rightly doesn't count their deaths against this one —
+  // so the alive count must restart here. Without the reset it never
+  // reaches zero again and every later wave waits out the full timeout
+  // even after its own wolves are all dead.
+  wv.alive = 0;
   if (direct) {
     armWave(G);
     G.audio.wavehorn();
