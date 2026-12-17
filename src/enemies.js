@@ -35,7 +35,7 @@ function makeWolf(G, pt, isAlpha) {
     maxHp: isAlpha ? 90 : 30,
     speed: isAlpha ? WOLF_ALPHA_SPEED : WOLF_BASE_SPEED + G.rng.range(-8, 14),
     alpha: isAlpha,
-    atkCd: 0, biteCd: 0, flash: 0,
+    atkCd: 0, biteCd: 0, spikeCd: 0, flash: 0,
     paceDir: G.rng.chance(0.5) ? 1 : -1,
     paceT: 0,
     face: 1,
@@ -172,6 +172,7 @@ export function updateWolves(G, dt) {
   for (const w of [...G.wolves]) {
     w.atkCd = Math.max(0, w.atkCd - dt);
     w.biteCd = Math.max(0, w.biteCd - dt);
+    w.spikeCd = Math.max(0, (w.spikeCd || 0) - dt);
     w.flash = Math.max(0, w.flash - dt);
     w.walkPhase += dt * 9;
     const d = dist(w.x, w.y, p.x, p.y);
@@ -230,8 +231,11 @@ export function updateWolves(G, dt) {
           w.y = b.y + Math.sin(a) * (b.r + w.r);
         }
       } else if (b.kind === 'spikes') {
-        if (dist(w.x, w.y, b.x, b.y) < b.r + w.r * 0.5 && w.biteCd <= 0) {
-          w.biteCd = 0.7;
+        // Spike ticks have their own cooldown: sharing biteCd meant a
+        // wolf that had just bitten took no spike damage for 1.1s, and
+        // a wolf stepping on spikes could not bite for 0.7s.
+        if (dist(w.x, w.y, b.x, b.y) < b.r + w.r * 0.5 && w.spikeCd <= 0) {
+          w.spikeCd = 0.7;
           w.hp -= 6;
           w.flash = 0.2;
           G.floaters.push({ x: w.x, y: w.y - 22, text: '-6', life: 0.7, color: '#ffd23e' });
