@@ -222,6 +222,7 @@ export function updateWolves(G, dt) {
     }
 
     // Walls and trees push wolves out; spikes hurt them.
+    let dead = false;
     for (const b of G.buildings) {
       if (b.kind === 'wall') {
         const bd = dist(w.x, w.y, b.x, b.y);
@@ -252,10 +253,16 @@ export function updateWolves(G, dt) {
             setHitstop(G, w.alpha ? 5 : 2);
             G.audio.kill();
             G.audio.howl();
+            // Dead on the spikes: stop here. Without this the loop
+            // went on to the bite check below and a wolf killed this
+            // very frame could still bite the survivor.
+            dead = true;
+            break;
           }
         }
       }
     }
+    if (dead) continue;
     for (const t of G.world.trees) {
       const td = dist(w.x, w.y, t.x, t.y);
       if (td < t.r * 0.8 + w.r) {
