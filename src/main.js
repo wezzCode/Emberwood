@@ -180,6 +180,16 @@ window.addEventListener('keyup', (e) => {
   if (G) G.input.keys.delete(e.code);
 });
 
+// Alt-tabbing away while holding a key or the mouse button means the
+// keyup/mouseup lands in the other window and never reaches this page:
+// without this, the survivor keeps walking (or gathering) on return
+// until the key is pressed and released again.
+window.addEventListener('blur', () => {
+  if (!G) return;
+  G.input.keys.clear();
+  G.input.mouse.down = false;
+});
+
 canvas.addEventListener('mousemove', (e) => {
   if (!G) return;
   const p = canvasPos(e);
