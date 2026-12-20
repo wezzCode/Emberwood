@@ -216,6 +216,12 @@ window.addEventListener('mouseup', () => {
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
 function handleClick(x, y) {
+  // The pause overlay is drawn over the craft/build menus, but their
+  // clickables are still registered underneath it — without this guard
+  // a click through the overlay crafts (or reselects a building) while
+  // the game is paused. End screens are not 'play', so their restart
+  // click still works.
+  if (G.paused && G.state === 'play') return;
   // Clickable HUD elements first (menus, title, end screens).
   for (const c of G.clickables) {
     if (x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h) {
