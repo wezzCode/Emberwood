@@ -274,8 +274,12 @@ export function updateWolves(G, dt) {
     w.x = clamp(w.x, 40, G.world.W - 40);
     w.y = clamp(w.y, 40, G.world.H - 40);
 
-    // Bite when in reach of the survivor.
-    if (d < p.r + w.r + 4 && w.biteCd <= 0 && p.hurtCd <= 0) {
+    // Bite when in reach of the survivor. Measure again here: d was
+    // taken before this step's movement, so a wolf just knocked out
+    // of reach could still bite, and one lunging into reach had its
+    // bite delayed a frame.
+    const biteD = dist(w.x, w.y, p.x, p.y);
+    if (biteD < p.r + w.r + 4 && w.biteCd <= 0 && p.hurtCd <= 0) {
       w.biteCd = WOLF_BITE_COOLDOWN;
       p.hurtCd = 0.6;
       const dmg = w.alpha ? WOLF_ALPHA_BITE_DAMAGE : WOLF_BITE_DAMAGE;
