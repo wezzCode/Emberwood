@@ -353,6 +353,11 @@ function updateCamera() {
   const ty = clamp(p.y - VIEW_H / 2 + lookY, 0, G.world.H - VIEW_H);
   G.cam.x += (tx - G.cam.x) * 0.12;
   G.cam.y += (ty - G.cam.y) * 0.12;
+  // The mouse's world position depends on the camera, so refresh it
+  // whenever the camera moves: with the mouse held still on screen
+  // while walking, the aim point (gather/attack targeting and the
+  // build ghost) otherwise stays behind at the old world spot.
+  updateMouseWorld();  
 }
 
 // ---------- render ----------
