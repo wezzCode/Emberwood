@@ -319,7 +319,10 @@ function update(dt) {
     }
   }
 
-  const act = G.input.mouse.down || G.input.keys.has('Space');
+  // Build mode is for placing, not gathering: without this, holding
+  // Space (or keeping the placement click held down) while the build
+  // ghost is up still chops the nearest tree.
+  const act = !G.buildMode && (G.input.mouse.down || G.input.keys.has('Space'));
   updatePlayer(G, dt, act, G.input.mouseWorldX, G.input.mouseWorldY);
   if (G.state !== 'play') return;
   updateWolves(G, dt);
