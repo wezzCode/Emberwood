@@ -40,8 +40,8 @@ export function canAfford(G, def) {
   return Object.entries(def.cost).every(([k, v]) => p[k] >= v);
 }
 
-// Is (x, y) a legal spot for this building? Not on trees, rocks, pond,
-// other buildings, or the player.
+// Is (x, y) a legal spot for this building? Not on trees, rocks, bushes,
+// herbs, pond, other buildings, or the player.
 export function placementOk(G, def, x, y) {
   if (x < 60 || y < 60 || x > G.world.W - 60 || y > G.world.H - 60) return false;
   const { pond } = G.world;
@@ -50,6 +50,8 @@ export function placementOk(G, def, x, y) {
   if (pdx * pdx + pdy * pdy < 1.2) return false;
   for (const t of G.world.trees) if (dist(x, y, t.x, t.y) < t.r + def.r) return false;
   for (const r of G.world.rocks) if (dist(x, y, r.x, r.y) < r.r + def.r) return false;
+  for (const b of G.world.bushes) if (dist(x, y, b.x, b.y) < b.r + def.r) return false;
+  for (const h of G.world.herbs) if (dist(x, y, h.x, h.y) < h.r + def.r) return false;
   for (const b of G.buildings) if (dist(x, y, b.x, b.y) < b.r + def.r + 6) return false;
   if (dist(x, y, G.player.x, G.player.y) < G.player.r + def.r + 8) return false;
   return true;
