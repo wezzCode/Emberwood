@@ -7,7 +7,11 @@ export function makeAudio() {
     ctx: null,
     muted: false,
     ensure() {
-      if (this.ctx || this.muted) return this.ctx;
+      // Muted means silent even when the context already exists:
+      // returning this.ctx here let every tone/noise play anyway,
+      // so pressing M after the first sound never actually muted.
+      if (this.muted) return null;
+      if (this.ctx) return this.ctx;
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return null;
