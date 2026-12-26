@@ -20,11 +20,12 @@ const ctx = canvas.getContext('2d');
 
 function makeGame(seed) {
   const world = makeWorld(seed);
+  const player = makePlayer(world);
   const G = {
     seed,
     rng: new Rng(seed),
     world,
-    player: makePlayer(world),
+    player,
     wolves: [],
     buildings: [],
     items: [],
@@ -38,7 +39,13 @@ function makeGame(seed) {
     craftOpen: false,
     buildMode: null, // BUILDINGS def or null
     buildSel: 0,
-    cam: { x: 0, y: 0 },
+    // Start framed on the survivor: cam {0,0} showed the map's NW
+    // corner on the title screen, with the player off-screen, and
+    // the camera then slid across the map after pressing Enter.
+    cam: {
+      x: clamp(player.x - VIEW_W / 2, 0, world.W - VIEW_W),
+      y: clamp(player.y - VIEW_H / 2, 0, world.H - VIEW_H),
+    },
     trauma: 0,
     hitstop: 0,
     flash: 0,
