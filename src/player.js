@@ -127,6 +127,11 @@ function harvest(G, kind, node) {
     G.floaters.push({ x: node.x, y: node.y - 26, text: `+${YIELD_BERRIES} 浆果  +${YIELD_FIBER} 纤维`, life: 1.4, color: '#ff9db4' });
     node.berries = 0;
     node.regrow = 40;
+    // Clear the chop bar like the other nodes: without this the bush
+    // keeps hp=0.01/maxHp=need, and the empty progress bar is still
+    // drawn over it after the berries regrow.
+    node.hp = 0;
+    node.maxHp = 0;
     G.stats.gathered += YIELD_BERRIES + YIELD_FIBER;
     G.particles.push(...burst(node.x, node.y, '#c94f6d', 8));
   } else if (kind === 'herb') {
