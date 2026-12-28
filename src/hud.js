@@ -157,9 +157,12 @@ export function drawHud(G, ctx) {
   const slotH = 58;
   const hx0 = VIEW_W / 2 - (slotW * 5 + 8 * 4) / 2;
   const hy0 = VIEW_H - slotH - 14;
+  // usable mirrors eatItem's refusals (as the bandage slot already
+  // did): a berry at full hunger and cooked meat at full hunger and
+  // hp do nothing when pressed, so their slots must not light up.
   const slots = [
-    { key: '1', icon: '莓', name: '浆果', n: p.berry, usable: p.berry > 0 },
-    { key: '2', icon: '肉', name: '烤肉', n: p.cooked, usable: p.cooked > 0 },
+    { key: '1', icon: '莓', name: '浆果', n: p.berry, usable: p.berry > 0 && p.hunger < 100 },
+    { key: '2', icon: '肉', name: '烤肉', n: p.cooked, usable: p.cooked > 0 && (p.hunger < 100 || p.hp < 100) },
     { key: '3', icon: '绷', name: '绷带', n: p.bandage, usable: p.bandage > 0 && p.hp < 100 },
     { key: '4', icon: '火', name: '火把', n: p.torch ? 1 : 0, on: p.torchOn, usable: p.torch },
     { key: '5', icon: '矛', name: '长矛', n: p.spear ? 1 : 0, on: false, usable: p.spear },
