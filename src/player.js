@@ -51,8 +51,10 @@ export function collideCircle(G, e) {
       e.y = cy + (dy / d) * min;
     }
   };
-  for (const t of G.world.trees) push(t.x, t.y, t.r * 0.8);
-  for (const r of G.world.rocks) push(r.x, r.y, r.r * 0.85);
+  // Felled trees and broken rocks (hp < 0) are not drawn any more,
+  // so they must not keep blocking movement as invisible obstacles.
+  for (const t of G.world.trees) if (t.hp >= 0) push(t.x, t.y, t.r * 0.8);
+  for (const r of G.world.rocks) if (r.hp >= 0) push(r.x, r.y, r.r * 0.85);
   for (const b of G.buildings) {
     if (b.kind === 'wall') push(b.x, b.y, b.r);
     else if (b.kind === 'campfire') push(b.x, b.y, b.r * 0.7);
