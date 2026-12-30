@@ -48,8 +48,12 @@ export function placementOk(G, def, x, y) {
   const pdx = (x - pond.x) / pond.rx;
   const pdy = (y - pond.y) / pond.ry;
   if (pdx * pdx + pdy * pdy < 1.2) return false;
-  for (const t of G.world.trees) if (dist(x, y, t.x, t.y) < t.r + def.r) return false;
-  for (const r of G.world.rocks) if (dist(x, y, r.x, r.y) < r.r + def.r) return false;
+  // Felled trees and broken rocks (hp < 0) are gone for good and not
+  // drawn, so their spot is buildable — clearing land for a base is
+  // the point of chopping it. Bushes and herbs below still block:
+  // they regrow, and a wall on top would bury them.
+  for (const t of G.world.trees) if (t.hp >= 0 && dist(x, y, t.x, t.y) < t.r + def.r) return false;
+  for (const r of G.world.rocks) if (r.hp >= 0 && dist(x, y, r.x, r.y) < r.r + def.r) return false;
   for (const b of G.world.bushes) if (dist(x, y, b.x, b.y) < b.r + def.r) return false;
   for (const h of G.world.herbs) if (dist(x, y, h.x, h.y) < h.r + def.r) return false;
   for (const b of G.buildings) if (dist(x, y, b.x, b.y) < b.r + def.r + 6) return false;
