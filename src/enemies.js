@@ -263,7 +263,11 @@ export function updateWolves(G, dt) {
       }
     }
     if (dead) continue;
+    // Felled trees (hp < 0) are not drawn any more and no longer block
+    // the survivor, so they must not keep shoving wolves around as
+    // invisible obstacles either.
     for (const t of G.world.trees) {
+      if (t.hp < 0) continue;
       const td = dist(w.x, w.y, t.x, t.y);
       if (td < t.r * 0.8 + w.r) {
         const a = Math.atan2(w.y - t.y, w.x - t.x);
