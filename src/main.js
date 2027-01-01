@@ -171,6 +171,11 @@ window.addEventListener('keydown', (e) => {
     G.buildMode = G.buildMode ? null : BUILDINGS[G.buildSel];
     return;
   }
+  // The craft menu freezes the world (update() returns while it is
+  // open), so the hotbar must not act either: without this, pressing
+  // 1-3 inside the menu eats and heals while the wolves stand frozen,
+  // and 4 toggles the torch. E, B and Escape above still close it.
+  if (G.craftOpen) return;
   if (e.code === 'Digit1') eatItem(G, 'berry');
   if (e.code === 'Digit2') eatItem(G, 'cooked');
   if (e.code === 'Digit3') eatItem(G, 'bandage');
