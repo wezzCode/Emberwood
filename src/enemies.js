@@ -275,6 +275,18 @@ export function updateWolves(G, dt) {
         w.y = t.y + Math.sin(a) * (t.r * 0.8 + w.r);
       }
     }
+    // Rocks push wolves out too, like trees above and like they block
+    // the survivor: without this wolves walk straight through boulders
+    // the player has to go around. Broken rocks (hp < 0) are gone.
+    for (const r of G.world.rocks) {
+      if (r.hp < 0) continue;
+      const rd = dist(w.x, w.y, r.x, r.y);
+      if (rd < r.r * 0.85 + w.r) {
+        const a = Math.atan2(w.y - r.y, w.x - r.x);
+        w.x = r.x + Math.cos(a) * (r.r * 0.85 + w.r);
+        w.y = r.y + Math.sin(a) * (r.r * 0.85 + w.r);
+      }
+    }
     w.x = clamp(w.x, 40, G.world.W - 40);
     w.y = clamp(w.y, 40, G.world.H - 40);
 
